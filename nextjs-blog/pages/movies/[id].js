@@ -1,0 +1,66 @@
+// Import the shared Layout component for page structure
+import Layout from '../../components/layout';
+// Import helper functions to fetch post IDs for dynamic routing and post data for rendering
+import { getAllPostIds, getPostData } from '../../lib/data';
+// Import the Head component from Next.js to modify document metadata
+import Head from 'next/head';
+// Import Date component to format and display publication date
+import Date from '../../components/date';
+import Rating from '../../components/rating';
+// Import modular CSS utility styles
+import utilStyles from '../../styles/utils.module.css';
+
+// URL from REST endpoint
+const dataURL = 'https://dev-cs-55-13-word-press-site-taylor-jones.pantheonsite.io/wp-json/wp/v2/movie'; // Set the endpoint that provides the latest post.
+
+// Fetch specific post data at build time based on the route parameter id
+export async function getStaticProps({ params }) {
+  // Fetch post data for the given id parameter
+  const postData = await getPostData(params.id, dataURL);
+
+  return {
+    props: {
+      postData,
+    },
+    revalidate: 60,
+  };
+}
+
+// Return a list of possible dynamic route paths to pre-render
+export async function getStaticPaths() {
+  // Get all post IDs to generate static paths
+  const paths = await getAllPostIds(dataURL);
+  return {
+    paths,
+    // Any paths not returned by getStaticPaths will result in a 404 page
+    fallback: false,
+  };
+}
+
+// Post page component to render the blog post title, date, and markdown content
+export default function Post({ postData }) {
+  return (
+      <Layout>
+        <Head>
+          <title>{postData.title.rendered}</title>
+        </Head>
+        <article>
+          <h1 className={utilStyles.headingXl}>{postData.acf.director}</h1>
+          <div className={utilStyles.lightText}>
+            <Date dateString={postData.date} />
+          </div>
+          <Rating rating={postData.acf.rating} />
+          <h2 className={utilStyles.headingMd}>Summary</h2>
+          <div
+            className={utilStyles.listLeft}
+            dangerouslySetInnerHTML={{ __html: postData.acf.summary }}
+          />
+          <h2 className={utilStyles.headingMd}>Review</h2>
+          <div
+            className={utilStyles.listLeft}
+            dangerouslySetInnerHTML={{ __html: postData.acf.review }}
+          />
+        </article>
+      </Layout>
+  );
+}
