@@ -11,6 +11,7 @@ import {getSortedPostsData} from '../lib/data';
 // Import the Date component to display formatted dates
 import Date from '../components/date';
 
+// These parallel arrays map each CMS endpoint to its heading and review route.
 const dataURLs = [
     'https://dev-cs-55-13-word-press-site-taylor-jones.pantheonsite.io/wp-json/wp/v2/book',
     'https://dev-cs-55-13-word-press-site-taylor-jones.pantheonsite.io/wp-json/wp/v2/movie',
@@ -29,6 +30,7 @@ export async function getStaticProps() {
         props: {
             allPostsData,
         },
+        // Regenerate cached homepage data after it has been stale for 60 seconds.
         revalidate: 60,
     };
 }

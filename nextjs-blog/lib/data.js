@@ -1,6 +1,6 @@
 import got from 'got'; // Import the HTTP client used to request the WordPress API.
 
-// Retrieve all posts, sort them alphabetically by title, and return metadata as string
+// Retrieve posts, sort them alphabetically by title, and return metadata for the home page.
 export async function getSortedPostsData(dataURL) {
     // Hold the HTTP response so its body can be parsed below.
     let jsonString;
@@ -32,7 +32,7 @@ export async function getSortedPostsData(dataURL) {
     })); // Return the formatted metadata for every post.
 }
 
-// Retrieve all post slugs formatted as route parameters for Next.js dynamic routing (getStaticPaths)
+// Retrieve CMS slugs in the parameter shape required by Next.js getStaticPaths.
 export async function getAllPostIds(dataURL) {
     // Hold the HTTP response so its body can be parsed below.
     let jsonString;
@@ -52,10 +52,10 @@ export async function getAllPostIds(dataURL) {
     // Convert the response body from JSON text into post objects.
     const jsonObj = JSON.parse(jsonString.body);
     
-    // Return an array of objects matching the required format { params: { id: ... } }
+    // The [id] route segment receives a slug value so URLs use item names instead of numeric IDs.
     return jsonObj.map(item => ({
             params: {
-                id: item.slug // Use the slug as the dynamic route parameter.
+                id: item.slug
             }
     })); // Return the route parameters for all posts.
 }

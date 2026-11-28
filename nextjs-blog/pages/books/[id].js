@@ -13,7 +13,7 @@ import utilStyles from '../../styles/utils.module.css';
 // URL from REST endpoint
 const dataURL = 'https://dev-cs-55-13-word-press-site-taylor-jones.pantheonsite.io/wp-json/wp/v2/book'; // Set the endpoint that provides the latest post.
 
-// Fetch specific post data at build time based on the route parameter id
+// Fetch the CMS entry for this route; params.id contains the item's slug.
 export async function getStaticProps({ params }) {
   // Fetch post data for the given id parameter
   const postData = await getPostData(params.id, dataURL);
@@ -22,13 +22,14 @@ export async function getStaticProps({ params }) {
     props: {
       postData,
     },
+    // Regenerate this cached review after it has been stale for 60 seconds.
     revalidate: 60,
   };
 }
 
 // Return a list of possible dynamic route paths to pre-render
 export async function getStaticPaths() {
-  // Get all post IDs to generate static paths
+  // Get the slugs that Next.js should pre-render as review paths.
   const paths = await getAllPostIds(dataURL);
   return {
     paths,
@@ -37,7 +38,7 @@ export async function getStaticPaths() {
   };
 }
 
-// Post page component to render the blog post title, date, and markdown content
+// Render the book's author, publication date, rating, summary, and review.
 export default function Post({ postData }) {
   return (
       <Layout>
@@ -51,6 +52,7 @@ export default function Post({ postData }) {
           </div>
           <Rating rating={postData.acf.rating} />
           <h2 className={utilStyles.headingMd}>Summary</h2>
+          {/* CMS summary and review fields contain HTML markup. */}
           <div
             className={utilStyles.listLeft}
             dangerouslySetInnerHTML={{ __html: postData.acf.summary }}
