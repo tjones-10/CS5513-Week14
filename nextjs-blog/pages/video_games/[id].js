@@ -46,7 +46,8 @@ export default function Post({ postData }) {
           <title>{postData.title.rendered}</title>
         </Head>
         <article>
-          <h1 className={utilStyles.headingXl}>{postData.acf.developer}</h1>
+          <h1 className={utilStyles.headingXl}>{postData.title.rendered}</h1>
+          <h2 className={utilStyles.headingMd}>{postData.acf.developer}</h2>
           <div className={utilStyles.lightText}>
             <Date dateString={postData.date} />
           </div>
